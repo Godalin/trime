@@ -206,6 +206,23 @@ class Key(
         get() = keyActions[KeyBehavior.CLICK]
     val longClick: KeyAction?
         get() = keyActions[KeyBehavior.LONG_CLICK]
+    // 增加八面滑动的提示标签
+    val swipeUp: KeyAction?
+        get() = keyActions[KeyBehavior.SWIPE_UP]
+    val swipeDown: KeyAction?
+        get() = keyActions[KeyBehavior.SWIPE_DOWN]
+    val swipeLeft: KeyAction?
+        get() = keyActions[KeyBehavior.SWIPE_LEFT]
+    val swipeRight: KeyAction?
+        get() = keyActions[KeyBehavior.SWIPE_RIGHT]
+    val swipeUl: KeyAction?
+        get() = keyActions[KeyBehavior.SWIPE_UL]
+    val swipeUr: KeyAction?
+        get() = keyActions[KeyBehavior.SWIPE_UR]
+    val swipeDl: KeyAction?
+        get() = keyActions[KeyBehavior.SWIPE_DL]
+    val swipeDr: KeyAction?
+        get() = keyActions[KeyBehavior.SWIPE_DR]
 
     fun hasAction(behavior: KeyBehavior): Boolean = keyActions[behavior] != null
 
@@ -242,6 +259,22 @@ class Key(
 
     val symbolLabel: String
         get() = labelSymbol.ifEmpty { longClick?.getLabel(parent) ?: "" }
+    val swipeUpLabel: String
+        get() = swipeUp?.getLabel(parent) ?: ""
+    val swipeDownLabel: String
+        get() = swipeDown?.getLabel(parent) ?: ""
+    val swipeLeftLabel: String
+        get() = swipeLeft?.getLabel(parent) ?: ""
+    val swipeRightLabel: String
+        get() = swipeRight?.getLabel(parent) ?: ""
+    val swipeUlLabel: String
+        get() = swipeUl?.getLabel(parent) ?: ""
+    val swipeUrLabel: String
+        get() = swipeUr?.getLabel(parent) ?: ""
+    val swipeDlLabel: String
+        get() = swipeDl?.getLabel(parent) ?: ""
+    val swipeDrLabel: String
+        get() = swipeDr?.getLabel(parent) ?: ""
 
     private val appearanceType: Int
         get() {

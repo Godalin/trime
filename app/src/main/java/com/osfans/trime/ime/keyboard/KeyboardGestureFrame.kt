@@ -287,10 +287,21 @@ open class KeyboardGestureFrame(context: Context) : FrameLayout(context) {
         val isSwipe = distance >= swipeTravel || velocity >= swipeVelocity
 
         val behavior = if (isSwipe) {
-            if (absDx > absDy) {
-                if (dx > 0) KeyBehavior.SWIPE_RIGHT else KeyBehavior.SWIPE_LEFT
-            } else {
-                if (dy > 0) KeyBehavior.SWIPE_DOWN else KeyBehavior.SWIPE_UP
+            val diagonalThreshold = 2.0f
+            when {
+                absDx > absDy * diagonalThreshold -> { // Horizontal
+                    if (dx > 0) KeyBehavior.SWIPE_RIGHT else KeyBehavior.SWIPE_LEFT
+                }
+                absDy > absDx * diagonalThreshold -> { // Vertical
+                    if (dy > 0) KeyBehavior.SWIPE_DOWN else KeyBehavior.SWIPE_UP
+                }
+                else -> { // Diagonal
+                    if (dx > 0) {
+                        if (dy > 0) KeyBehavior.SWIPE_DR else KeyBehavior.SWIPE_UR
+                    } else {
+                        if (dy > 0) KeyBehavior.SWIPE_DL else KeyBehavior.SWIPE_UL
+                    }
+                }
             }
         } else {
             KeyBehavior.CLICK

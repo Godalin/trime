@@ -421,8 +421,7 @@ class KeyboardView(
             paint.clearShadowLayer()
 
             val showKeySymbol = rime.run { !getRuntimeOption("_hide_key_symbol") }
-            val showKeyHint = rime.run { !getRuntimeOption("_hide_key_hint") }
-            if (showKeySymbol || showKeyHint) {
+            if (showKeySymbol) {
                 paint.typeface = FontManager.getTypeface("symbol_font")
                 floatArrayOf(key.symbolTextSize, symbolTextSize)
                     .firstOrNull { it > 0f }
@@ -430,18 +429,64 @@ class KeyboardView(
                 paint.color = key.getSymbolColor()
 
                 val fontMetrics = paint.fontMetrics
+                val textPadding = dp(2f) // Closer to the edge as requested
 
-                val symbolLabel = key.symbolLabel
-                if (showKeySymbol && symbolLabel.isNotEmpty()) {
-                    val symbolX = centerX + sp(key.keySymbolOffsetX)
-                    val symbolBaseline = -fontMetrics.top
-                    canvas.drawText(symbolLabel, symbolX, symbolBaseline + sp(key.keySymbolOffsetY), paint)
+                // --- Define Baselines ---
+                // For labels at the very top/bottom edges
+                val topEdgeBaseline = -fontMetrics.top + textPadding
+                val bottomEdgeBaseline = key.height - fontMetrics.bottom - textPadding
+                // For labels at the vertical middle of the key
+                val middleBaseline = (key.height - fontMetrics.top - fontMetrics.bottom) / 2f - fontMetrics.top
+                // For the long-press label, between the swipe-up label and the main label
+                val longPressBaseline = (topEdgeBaseline + centerY) / 2f
+
+                // --- Get All Labels ---
+                val swipeUpLabel = key.swipeUpLabel
+                val swipeDownLabel = key.swipeDownLabel
+                val swipeLeftLabel = key.swipeLeftLabel
+                val swipeRightLabel = key.swipeRightLabel
+                val swipeUlLabel = key.swipeUlLabel
+                val swipeUrLabel = key.swipeUrLabel
+                val swipeDlLabel = key.swipeDlLabel
+                val swipeDrLabel = key.swipeDrLabel
+                val longPressLabel = key.symbolLabel
+
+                // --- Start Drawing ---
+
+                // 1. Draw Corners (UL, UR, DL, DR)
+                paint.textAlign = Paint.Align.LEFT
+                if (swipeUlLabel.isNotEmpty()) canvas.drawText(swipeUlLabel, textPadding, topEdgeBaseline, paint)
+                if (swipeDlLabel.isNotEmpty()) canvas.drawText(swipeDlLabel, textPadding, bottomEdgeBaseline, paint)
+
+                paint.textAlign = Paint.Align.RIGHT
+                if (swipeUrLabel.isNotEmpty()) canvas.drawText(swipeUrLabel, key.width - textPadding, topEdgeBaseline, paint)
+                if (swipeDrLabel.isNotEmpty()) canvas.drawText(swipeDrLabel, key.width - textPadding, bottomEdgeBaseline, paint)
+
+                // 2. Draw Sides (Left, Right)
+                paint.textAlign = Paint.Align.LEFT
+                if (swipeLeftLabel.isNotEmpty()) canvas.drawText(swipeLeftLabel, textPadding, middleBaseline, paint)
+
+                paint.textAlign = Paint.Align.RIGHT
+                if (swipeRightLabel.isNotEmpty()) canvas.drawText(swipeRightLabel, key.width - textPadding, middleBaseline, paint)
+
+                // 3. Draw Top-Center, Bottom-Center, and Long-Press
+                paint.textAlign = Paint.Align.CENTER
+
+                // Draw Swipe Up label at the very top edge
+                if (swipeUpLabel.isNotEmpty()) {
+                    canvas.drawText(swipeUpLabel, centerX, topEdgeBaseline, paint)
                 }
-                val hintLabel = key.hint
-                if (showKeyHint && hintLabel.isNotEmpty()) {
-                    val hintX = centerX + sp(key.keyHintOffsetX)
-                    val hintBaseline = -fontMetrics.bottom
-                    canvas.drawText(hintLabel, hintX, hintBaseline + key.height + sp(key.keyHintOffsetY), paint)
+
+                // Draw Long Press label between top-edge and center
+                if (longPressLabel.isNotEmpty()) {
+                    canvas.drawText(longPressLabel, centerX, longPressBaseline, paint)
+                }
+
+                // Draw Swipe Down label at the very bottom edge (with fallback to hint)
+                val showKeyHint = rime.run { !getRuntimeOption("_hide_key_hint") }
+                val bottomCenterLabel = swipeDownLabel.ifEmpty { key.hint }
+                if (showKeyHint && bottomCenterLabel.isNotEmpty()) {
+                    canvas.drawText(bottomCenterLabel, centerX, bottomEdgeBaseline, paint)
                 }
             }
         }

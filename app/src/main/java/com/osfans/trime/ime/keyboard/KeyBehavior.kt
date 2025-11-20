@@ -20,5 +20,11 @@ enum class KeyBehavior {
     SWIPE_DOWN,
     SWIPE_LEFT,
     SWIPE_RIGHT,
+
+    // 增加四个角落的按键事件
+    SWIPE_UL,
+    SWIPE_UR,
+    SWIPE_DL,
+    SWIPE_DR,
     EXTRA,
 }
